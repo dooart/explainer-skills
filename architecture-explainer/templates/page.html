@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<!--
+  ARCHITECTURE-EXPLAINER PAGE TEMPLATE  (copy this file per page; keep <style> and <script>, swap the body)
+  ----------------------------------------------------------------------------------------------------
+  This one file is the whole component kit. It demonstrates every block you'll use, with the
+  voice rule for each in an HTML comment. Delete the demo content, keep the CSS + the Mermaid script.
+
+  GOLDEN RULES (see SKILL.md + references/voice-and-framing.md):
+   • Plain words. Gloss every term on first use. Lead with a concrete example.
+   • Section headings are plain labels — no trailing period, no colored emphasis word.
+   • Color means something (yes/no, layer, cost) — never emphasis.
+   • Every diagram gets a .readas "How to read this" caption.
+   • Every subsystem page ends sections with a Tradeoffs table + an Invariants list.
+   • NEVER put a ';' inside a Mermaid node label or sequence message — it breaks rendering.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPLACE — page title (plain read)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ PALETTE — locked. Light-first, dark-mode variables included. ============ */
+:root{--font-display:'Instrument Serif',Georgia,serif;--font-body:'IBM Plex Sans',system-ui,sans-serif;--font-mono:'IBM Plex Mono','SF Mono',Consolas,monospace;--bg:#faf6ef;--surface:#ffffff;--surface-2:#f3ede2;--border:rgba(30,41,59,0.12);--border-soft:rgba(30,41,59,0.07);--text:#1e293b;--text-dim:#5a6b80;--text-faint:#8c9bad;--copper:#b45309;--copper-dim:rgba(180,83,9,0.10);--teal:#0f766e;--teal-dim:rgba(15,118,110,0.10);--rose:#9f1239;--rose-dim:rgba(159,18,57,0.08);--slate:#475569;--slate-dim:rgba(71,85,105,0.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--surface:#111b2e;--surface-2:#0e1729;--border:rgba(248,250,252,0.14);--border-soft:rgba(248,250,252,0.07);--text:#e2e8f0;--text-dim:#9fb0c3;--text-faint:#64748b;--copper:#f59e0b;--copper-dim:rgba(245,158,11,0.14);--teal:#5eead4;--teal-dim:rgba(94,234,212,0.12);--rose:#fda4af;--rose-dim:rgba(253,164,175,0.10);--slate:#94a3b8;--slate-dim:rgba(148,163,184,0.10)}}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background-color:var(--bg);background-image:linear-gradient(to right,var(--border-soft) 1px,transparent 1px),linear-gradient(to bottom,var(--border-soft) 1px,transparent 1px);background-size:46px 46px;background-position:-1px -1px;color:var(--text);font-family:var(--font-body);font-size:14.5px;line-height:1.6;min-height:100vh}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .4s ease-out both;animation-delay:calc(var(--i,0)*.04s)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+/* ============ TOP NAV (same on every page; set is-current per page) ============ */
+.topnav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--border)}
+.topnav__inner{max-width:1080px;margin:0 auto;padding:11px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.topnav__brand{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim)}
+.topnav__brand b{color:var(--text);font-weight:600}
+.topnav__mode{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);padding:2px 7px;border-radius:4px;background:var(--copper-dim)}
+.topnav__links{display:flex;gap:1px;flex-wrap:wrap;margin-left:auto}
+.topnav a{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);text-decoration:none;padding:5px 9px;border-radius:4px;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:5px}
+.topnav a:hover{background:var(--slate-dim);color:var(--text)}
+.topnav a.is-current{background:var(--copper-dim);color:var(--copper)}
+.topnav a .num{opacity:.5;font-weight:500}
+
+/* ============ PAGE + DOC HEAD ============ */
+.page{max-width:1080px;margin:0 auto;padding:52px 32px 96px}
+.doc-head{padding-bottom:30px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.doc-head .kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--copper);margin-bottom:14px}
+.doc-head h1{font-family:var(--font-display);font-weight:400;font-size:clamp(38px,5vw,56px);line-height:1.0;letter-spacing:-0.01em;margin-bottom:16px}
+.doc-head .summary{font-size:16px;line-height:1.6;color:var(--text-dim);max-width:780px;margin-bottom:20px}
+.doc-head .summary strong{color:var(--text);font-weight:600}
+.doc-head .summary a{color:var(--copper);text-decoration:none;border-bottom:1px solid var(--copper-dim)}
+.doc-head .stack{display:flex;flex-wrap:wrap;gap:6px}
+.doc-head .stack span{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:3px 8px}
+
+/* ============ SECTION ============ */
+.sec{margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:18px}
+.sec-head .idx{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--copper);flex-shrink:0}
+.sec-head h2{font-family:var(--font-display);font-weight:400;font-size:25px;letter-spacing:-0.005em;color:var(--text);line-height:1.1}
+.sec-head .note{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;color:var(--text-faint);align-self:center}
+.sec > p.lede{font-size:14.5px;color:var(--text-dim);max-width:760px;margin-bottom:18px;line-height:1.6}
+.sec > p.lede code{font-family:var(--font-mono);font-size:12px;background:var(--slate-dim);color:var(--text);padding:1px 5px;border-radius:3px}
+.sec > p.lede a{color:var(--copper);text-decoration:none;border-bottom:1px solid var(--copper-dim)}
+
+/* ============ "HOW TO READ THIS" caption — goes directly above a diagram ============ */
+.readas{font-size:13.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--copper);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:10px;line-height:1.5}
+.readas b{color:var(--text);font-weight:600}
+
+/* ============ TABLES ============ */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.tbl-wrap.scroll{overflow-x:auto}
+.tbl-wrap + .tbl-wrap{margin-top:14px}
+.tbl-cap{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);padding:10px 16px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);text-align:left;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--surface-2);font-weight:600;vertical-align:middle}
+thead th.center{text-align:center}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--border-soft);vertical-align:top;line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody td.k{font-family:var(--font-mono);font-size:12.5px;color:var(--text);font-weight:500;white-space:nowrap}
+td code,.k code{font-family:var(--font-mono);font-size:12px;color:var(--copper);background:var(--copper-dim);padding:1px 5px;border-radius:3px}
+td.dim{color:var(--text-dim)}
+td.center{text-align:center}
+.cellnote{display:block;font-family:var(--font-mono);font-size:10px;color:var(--text-faint);margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+/* state-tinted cells (for matrices: green=good/ready, rose=blocked/fail, faint=N/A) */
+td.t-ship{background:var(--teal-dim);color:var(--text)}
+td.t-block{background:var(--rose-dim);color:var(--text)}
+td.t-na{color:var(--text-faint);text-align:center}
+/* yes/no dots for a permissions-style matrix */
+.cell-yes{color:var(--teal);font-weight:600;font-family:var(--font-mono);font-size:12px;text-align:center}
+.cell-no{color:var(--text-faint);font-family:var(--font-mono);font-size:12px;text-align:center}
+.cell-some{color:var(--copper);font-weight:600;font-family:var(--font-mono);font-size:11px;text-align:center}
+/* TRADEOFFS table: add class="decisions" so the LAST column (the cost) is tinted rose */
+table.decisions td:last-child,table.decisions th:last-child{background:var(--rose-dim)}
+table.decisions th:last-child{color:var(--rose)}
+
+/* ============ TAGS (small pills). Color = meaning. ============ */
+.tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:99px;white-space:nowrap;font-weight:600;text-transform:uppercase}
+.tag.yes{background:var(--teal-dim);color:var(--teal)}
+.tag.no{background:var(--rose-dim);color:var(--rose)}
+.tag.warn{background:var(--copper-dim);color:var(--copper)}
+.tag.norm{background:var(--slate-dim);color:var(--slate)}
+.tag.code{background:var(--copper-dim);color:var(--copper)}    /* "built by engineers" */
+.tag.data{background:var(--teal-dim);color:var(--teal)}        /* "edited as data" */
+.no{color:var(--rose);font-family:var(--font-mono);font-size:12px}
+
+/* ============ INVARIANTS / PROMISES list (numbered, each tagged with its area) ============ */
+.inv{list-style:none;counter-reset:inv;display:flex;flex-direction:column;gap:8px}
+.inv li{counter-increment:inv;display:grid;grid-template-columns:30px 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:13px 16px}
+.inv li::before{content:counter(inv,decimal-leading-zero);font-family:var(--font-mono);font-size:12px;color:var(--copper);font-weight:600;padding-top:1px}
+.inv .stmt{font-size:13.5px;color:var(--text);line-height:1.5}
+.inv .stmt code{font-family:var(--font-mono);font-size:12px;background:var(--slate-dim);color:var(--text);padding:1px 5px;border-radius:3px}
+.inv .where{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);align-self:center;white-space:nowrap}
+@media (max-width:640px){.inv li{grid-template-columns:24px 1fr}.inv .where{grid-column:2;align-self:start}}
+/* The same .inv list, with no .where span, doubles as a numbered STEPS list. */
+
+/* ============ DOC MAP (overview page: link to the subsystem pages) ============ */
+.docmap{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.docmap a{display:grid;grid-template-columns:30px 190px 1fr;gap:16px;text-decoration:none;color:var(--text);padding:14px 16px;border-bottom:1px solid var(--border-soft);transition:background .15s}
+.docmap a:last-child{border-bottom:none}
+.docmap a:hover{background:var(--surface-2)}
+.docmap .n{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--copper)}
+.docmap .t{font-weight:600;font-size:14px}
+.docmap .s{font-size:13px;color:var(--text-dim);line-height:1.45}
+@media (max-width:640px){.docmap a{grid-template-columns:30px 1fr}.docmap .s{grid-column:2}}
+
+/* ============ REFERENCE MOCK (monospace block that looks like a real settings/config list).
+   Use this INSTEAD of pasting code — it shows a concrete artifact at the right altitude. ============ */
+.mock{background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden;font-family:var(--font-mono);font-size:12px}
+.mock__hd{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--surface-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.mock__hd:first-child{border-top:none}
+.mock__hd .name{color:var(--copper);font-weight:600;letter-spacing:.03em;font-size:12.5px}
+.mock__hd .hnote{color:var(--text-faint);font-size:10.5px;margin-left:auto}
+.mock__row{display:grid;grid-template-columns:26px 1.1fr 1.4fr auto;gap:12px;padding:9px 16px;border-bottom:1px solid var(--border-soft);align-items:center}
+.mock__row:last-child{border-bottom:none}
+.mock__row .pos{color:var(--text-faint)}
+.mock__row .pid{color:var(--text);font-weight:500}
+.mock__row .cfg{color:var(--text-dim);font-size:11px}
+@media (max-width:680px){.mock__row{grid-template-columns:26px 1fr;gap:5px}.mock__row .cfg,.mock__row .tag{grid-column:2;justify-self:start}}
+
+/* ============ MERMAID DIAGRAM SHELL (zoom/pan/fit/expand). Copy wholesale. ============ */
+.diagram-shell{margin:4px 0}
+.diagram-shell__hint{font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);margin-bottom:7px}
+.mermaid-wrap{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 16px;overflow:auto;display:flex;justify-content:center;align-items:center;min-height:360px;cursor:grab}
+.mermaid-wrap.is-panning{cursor:grabbing;user-select:none}
+.mermaid-viewport{position:relative;overflow:hidden;width:100%;height:100%;min-height:320px}
+.mermaid-canvas{position:absolute;top:0;left:0}
+.zoom-controls{position:absolute;top:8px;right:8px;display:flex;gap:2px;z-index:10;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px}
+.zoom-controls button{width:27px;height:27px;border:none;background:transparent;color:var(--text-dim);font-family:var(--font-mono);font-size:13px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.zoom-controls button:hover{background:var(--slate-dim);color:var(--text)}
+.zoom-label{font-family:var(--font-mono);font-size:10px;color:var(--text-faint);padding:0 6px;white-space:nowrap}
+/* flowchart label theming */
+.mermaid .nodeLabel{color:var(--text)!important;font-family:var(--font-body)!important;font-size:15px!important}
+.mermaid .edgeLabel{color:var(--text-dim)!important;background-color:var(--bg)!important;font-family:var(--font-mono)!important;font-size:11px!important}
+.mermaid .edgeLabel rect{fill:var(--bg)!important}
+.mermaid .node rect,.mermaid .node polygon,.mermaid .node circle{stroke-width:1.5px!important}
+.mermaid .cluster rect{rx:8px!important}
+/* sequence-diagram theming (only needed if you use a sequenceDiagram) */
+.mermaid .actor{stroke:var(--text-dim)!important;fill:var(--surface-2)!important}
+.mermaid text.actor>tspan{fill:var(--text)!important;font-family:var(--font-body)!important;font-weight:600!important}
+.mermaid .messageText,.mermaid .loopText,.mermaid .loopText>tspan,.mermaid .noteText{fill:var(--text)!important;font-family:var(--font-mono)!important;font-size:11px!important}
+.mermaid .messageLine0,.mermaid .messageLine1{stroke:var(--text-dim)!important}
+.mermaid #arrowhead path{fill:var(--text-dim)!important;stroke:var(--text-dim)!important}
+.mermaid .actor-line{stroke:var(--text-faint)!important}
+.mermaid .note{fill:var(--copper-dim)!important;stroke:var(--copper)!important}
+.mermaid .labelBox{fill:var(--surface-2)!important;stroke:var(--border)!important}
+.mermaid .labelText,.mermaid .labelText>tspan{fill:var(--text)!important}
+.mermaid .activation0,.mermaid .activation1,.mermaid .activation2{fill:var(--copper-dim)!important;stroke:var(--copper)!important}
+
+footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--text-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--text-dim);text-decoration:none}
+footer a:hover{color:var(--copper)}
+@media (max-width:560px){.page{padding:32px 18px 64px}.topnav__inner{padding:10px 18px}}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV — same markup on every page; move is-current to the current page's link. -->
+<nav class="topnav"><div class="topnav__inner">
+<div class="topnav__brand"><b>System Name</b> · architecture <span class="topnav__mode">plain</span></div>
+<div class="topnav__links">
+<a href="00-overview.html" class="is-current"><span class="num">00</span>Overview</a>
+<a href="01-subsystem.html"><span class="num">01</span>Subsystem</a>
+<!-- …one link per page… -->
+</div></div></nav>
+
+<main class="page">
+
+  <!-- DOC HEAD. kicker = the page's scope in a few words. h1 = the topic, no period.
+       summary = one or two plain sentences. stack chips are optional (overview only). -->
+  <header class="doc-head anim" style="--i:0">
+    <div class="kicker">00 · what this system is</div>
+    <h1>System Name</h1>
+    <p class="summary">One or two plain sentences: what it is and the single core idea, said the way you'd say it out loud. <strong>Bold the one phrase</strong> that's the heart of it.</p>
+    <div class="stack"><span>Tech</span><span>Stack</span><span>Chips</span></div>
+  </header>
+
+  <!-- SECTION with a diagram. Note the .readas caption ABOVE the diagram — always include it. -->
+  <section class="sec anim" style="--i:1">
+    <div class="sec-head"><span class="idx">01</span><h2>Plain label, no period</h2><span class="note">optional right note</span></div>
+    <p class="readas"><b>How to read this:</b> say where to start, which way is flow/time, and the one thing to take away.</p>
+    <section class="diagram-shell">
+      <p class="diagram-shell__hint">Ctrl/Cmd + wheel zoom · drag pan · ⛶ full-size</p>
+      <div class="mermaid-wrap">
+        <div class="zoom-controls">
+          <button data-action="zoom-in">+</button><button data-action="zoom-out">&minus;</button><button data-action="zoom-fit">&#8634;</button><button data-action="zoom-one">1:1</button><button data-action="zoom-expand">&#x26F6;</button>
+          <span class="zoom-label">Loading...</span>
+        </div>
+        <div class="mermaid-viewport"><div class="mermaid mermaid-canvas"></div></div>
+      </div>
+      <!-- DIAGRAM SOURCE. Plain node labels. NO ';' anywhere in here (use · , or —). -->
+      <script type="text/plain" class="diagram-source">
+graph TD
+  a["Layer one · built by engineers"]:::a
+  b["Layer two · edited as data"]:::b
+  c["Layer three · one live instance"]:::c
+  a -->|"parts to pick from"| b
+  b -->|"used to create"| c
+  classDef a fill:#b4530922,stroke:#b45309,stroke-width:1.5px
+  classDef b fill:#0f766e22,stroke:#0f766e,stroke-width:1.5px
+  classDef c fill:#47556922,stroke:#475569,stroke-width:1.5px
+      </script>
+    </section>
+  </section>
+
+  <!-- VOCABULARY / COMPONENTS table. "Built by" uses code/data tags so the reader sees ownership. -->
+  <section class="sec anim" style="--i:2">
+    <div class="sec-head"><span class="idx">02</span><h2>The words you'll keep seeing</h2><span class="note">plain definitions</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:160px">Term</th><th style="width:90px">Built by</th><th>In plain words</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Some-Term</td><td><span class="tag data">data</span></td><td class="dim">A plain-English definition a newcomer can read at a glance.</td></tr>
+          <tr><td class="k">Other-Term</td><td><span class="tag code">code</span></td><td class="dim">Gloss the system's word; keep it only if it recurs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STATE MATRIX example (two questions / status grid). Tint cells by meaning. -->
+  <section class="sec anim" style="--i:3">
+    <div class="sec-head"><span class="idx">03</span><h2>A two-axis state, as a grid</h2><span class="note">tinted by meaning</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:24%"></th><th>condition A</th><th>condition B</th><th>condition C</th></tr></thead>
+        <tbody>
+          <tr><td class="k">row one</td><td class="dim">plain note</td><td class="t-na">—</td><td class="t-na">—</td></tr>
+          <tr><td class="k">row two</td><td class="dim">plain note</td><td class="t-ship">the good/ready state<span class="cellnote">why it matters</span></td><td class="t-block">the blocked/fail state<span class="cellnote">what to do</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- REFERENCE MOCK — a concrete artifact without code. Reuse .tag for status pills. -->
+  <section class="sec anim" style="--i:4">
+    <div class="sec-head"><span class="idx">04</span><h2>A real example, as a list</h2><span class="note">a concrete artifact</span></div>
+    <div class="mock">
+      <div class="mock__hd"><span class="name">a grouping / moment</span><span class="hnote">plain note about when</span></div>
+      <div class="mock__row"><span class="pos">01</span><span class="pid">item-name</span><span class="cfg">setting: value</span><span class="tag yes">on</span></div>
+      <div class="mock__row"><span class="pos">02</span><span class="pid">another-item</span><span class="cfg">setting: value</span><span class="tag norm">off</span></div>
+    </div>
+  </section>
+
+  <!-- SEQUENCE DIAGRAM example (a "two things race / step by step over time" story).
+       Reminder: NO ';' after the ':' in any message line. -->
+  <section class="sec anim" style="--i:5">
+    <div class="sec-head"><span class="idx">05</span><h2>A worked example over time</h2><span class="note">why it can't be cheated</span></div>
+    <p class="readas"><b>How to read this:</b> top to bottom is time. Describe the scenario and the single takeaway in one sentence.</p>
+    <section class="diagram-shell">
+      <p class="diagram-shell__hint">Ctrl/Cmd + wheel zoom · drag pan · ⛶ full-size</p>
+      <div class="mermaid-wrap">
+        <div class="zoom-controls">
+          <button data-action="zoom-in">+</button><button data-action="zoom-out">&minus;</button><button data-action="zoom-fit">&#8634;</button><button data-action="zoom-one">1:1</button><button data-action="zoom-expand">&#x26F6;</button>
+          <span class="zoom-label">Loading...</span>
+        </div>
+        <div class="mermaid-viewport"><div class="mermaid mermaid-canvas"></div></div>
+      </div>
+      <script type="text/plain" class="diagram-source">
+sequenceDiagram
+  autonumber
+  participant A as Actor One
+  participant B as Actor Two
+  participant C as The shared thing
+  Note over A,B: the starting situation in plain words
+  A->>C: does the first thing
+  B->>C: tries the same thing, has to wait
+  Note over C: what happens while locked
+  A->>C: finishes
+  C-->>B: now free, B sees the new state
+  B->>C: is turned away because of the rule
+  Note over A,B: the outcome, stated plainly
+      </script>
+    </section>
+  </section>
+
+  <!-- TRADEOFFS table — class="decisions" tints the cost column. The cost column is the point;
+       name the REAL cost, never "minimal overhead". -->
+  <section class="sec anim" style="--i:6">
+    <div class="sec-head"><span class="idx">06</span><h2>Tradeoffs</h2><span class="note">the part to argue with</span></div>
+    <div class="tbl-wrap">
+      <table class="decisions">
+        <thead><tr><th style="width:30%">Choice</th><th>Buys</th><th>Costs</th></tr></thead>
+        <tbody>
+          <tr><td class="k">A real decision</td><td class="dim">What it gets you, plainly.</td><td>The honest, specific cost.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INVARIANTS / PROMISES — short checkable "always true" statements, each tagged by area. -->
+  <section class="sec anim" style="--i:7">
+    <div class="sec-head"><span class="idx">07</span><h2>Promises this page relies on</h2><span class="note">always true</span></div>
+    <ul class="inv">
+      <li><span class="stmt">A short, checkable statement a skeptic could test.</span><span class="where">area</span></li>
+      <li><span class="stmt">Another one. Keep them concrete.</span><span class="where">area</span></li>
+    </ul>
+  </section>
+
+  <!-- DOC MAP (overview page only): link to the subsystem pages with a one-line "what's here". -->
+  <section class="sec anim" style="--i:8">
+    <div class="sec-head"><span class="idx">08</span><h2>The rest of the deck</h2><span class="note">where to look next</span></div>
+    <div class="docmap">
+      <a href="01-subsystem.html"><span class="n">01</span><span class="t">Subsystem name</span><span class="s">One plain line about what's on the page.</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>plain read</span>
+    <span><a href="01-subsystem.html">Next → Subsystem</a></span>
+  </footer>
+</main>
+
+<!-- ============ MERMAID ENGINE + ZOOM/PAN. Copy wholesale; no edits needed. ============ -->
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs';
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.registerLayoutLoaders(elkLayouts);
+mermaid.initialize({startOnLoad:false,theme:'base',look:'classic',layout:'elk',themeVariables:{fontFamily:"'IBM Plex Sans', system-ui, sans-serif",fontSize:'16px',primaryColor:isDark?'#1e293b':'#fef3e2',primaryBorderColor:isDark?'#f59e0b':'#b45309',primaryTextColor:isDark?'#e2e8f0':'#1e293b',secondaryColor:isDark?'#0f1f2e':'#e8f5f2',secondaryBorderColor:isDark?'#5eead4':'#0f766e',secondaryTextColor:isDark?'#e2e8f0':'#1e293b',tertiaryColor:isDark?'#1a1f2e':'#f1f5f9',tertiaryBorderColor:isDark?'#94a3b8':'#475569',tertiaryTextColor:isDark?'#e2e8f0':'#1e293b',lineColor:isDark?'#64748b':'#94a3b8',clusterBkg:isDark?'#0e1729':'#f8f4ec',clusterBorder:isDark?'rgba(248,250,252,0.10)':'rgba(30,41,59,0.10)'}});
+const config={fitPadding:28,minHeight:320,maxHeightPx:820,maxHeightVh:0.84,maxInitialZoom:1.7,minZoom:0.08,maxZoom:6.5,zoomStep:0.14,readabilityFloor:0.58};
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+let activeDrag=null;
+addEventListener('mousemove',e=>activeDrag?.onMove(e));
+addEventListener('mouseup',()=>{activeDrag?.onEnd();activeDrag=null;});
+function initDiagram(shell){const wrap=shell.querySelector('.mermaid-wrap'),viewport=shell.querySelector('.mermaid-viewport'),canvas=shell.querySelector('.mermaid-canvas'),source=shell.querySelector('.diagram-source'),label=shell.querySelector('.zoom-label');if(!wrap||!viewport||!canvas||!source||!label)return;let zoom=1,fitMode='contain',panX=0,panY=0,svgW=0,svgH=0,sx=0,sy=0,spx=0,spy=0;function constrainPan(){const vpW=viewport.clientWidth,vpH=viewport.clientHeight,rW=svgW*zoom,rH=svgH*zoom,pad=config.fitPadding;panX=(rW+pad*2<=vpW)?(vpW-rW)/2:clamp(panX,vpW-rW-pad,pad);panY=(rH+pad*2<=vpH)?(vpH-rH)/2:clamp(panY,vpH-rH-pad,pad);}function applyTransform(){const svg=canvas.querySelector('svg');if(!svg||!svgW)return;constrainPan();svg.style.width=(svgW*zoom)+'px';svg.style.height=(svgH*zoom)+'px';canvas.style.transform=`translate(${panX}px,${panY}px)`;label.textContent=Math.round(zoom*100)+'% — '+fitMode;}function canPan(){const rW=svgW*zoom,rH=svgH*zoom;return rW+config.fitPadding*2>viewport.clientWidth||rH+config.fitPadding*2>viewport.clientHeight;}function computeSmartFit(){const vpW=viewport.clientWidth,vpH=viewport.clientHeight,aW=Math.max(80,vpW-config.fitPadding*2),aH=Math.max(80,vpH-config.fitPadding*2),contain=Math.min(aW/svgW,aH/svgH);let z=contain,mode='contain';if(contain<config.readabilityFloor){const cR=svgH/svgW,vR=vpH/Math.max(vpW,1);if(cR>=vR){z=aW/svgW;mode='width-priority';}else{z=aH/svgH;mode='height-priority';}}return{zoom:clamp(z,config.minZoom,config.maxInitialZoom),mode};}function fitDiagram(){if(!svgW)return;const f=computeSmartFit();zoom=f.zoom;fitMode=f.mode;panX=(viewport.clientWidth-svgW*zoom)/2;panY=(viewport.clientHeight-svgH*zoom)/2;applyTransform();}function setOneToOne(){zoom=clamp(1,config.minZoom,config.maxZoom);fitMode='1:1';panX=(viewport.clientWidth-svgW*zoom)/2;panY=(viewport.clientHeight-svgH*zoom)/2;applyTransform();}function zoomAround(f,cx,cy){const next=clamp(zoom*f,config.minZoom,config.maxZoom);const r=next/zoom;panX=cx-r*(cx-panX);panY=cy-r*(cy-panY);zoom=next;fitMode='custom';applyTransform();}function readSvgNaturalSize(svg){let w=0,h=0;if(svg.viewBox?.baseVal?.width>0){w=svg.viewBox.baseVal.width;h=svg.viewBox.baseVal.height;}if(!w){w=parseFloat(svg.getAttribute('width'))||0;h=parseFloat(svg.getAttribute('height'))||0;}if(!w){const b=svg.getBBox();w=b.width;h=b.height;}if(!w){const r=svg.getBoundingClientRect();w=r.width||1000;h=r.height||700;}if(!svg.getAttribute('viewBox'))svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return{w,h};}function setAdaptiveHeight(){if(!svgW)return;const usableW=Math.max(280,wrap.getBoundingClientRect().width-2);const idealH=(svgH/svgW)*usableW+config.fitPadding*2;const maxVp=Math.floor(innerHeight*config.maxHeightVh);const hardMax=Math.min(config.maxHeightPx,Math.max(config.minHeight+40,maxVp));wrap.style.height=Math.round(clamp(idealH,config.minHeight,hardMax))+'px';}function openInNewTab(){const svg=canvas.querySelector('svg');if(!svg)return;const clone=svg.cloneNode(true);clone.style.width='';clone.style.height='';const bg=isDark?'#0b1220':'#faf6ef';const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diagram</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:${bg};padding:40px;box-sizing:border-box}svg{max-width:100%;max-height:90vh;height:auto}</style></head><body>${clone.outerHTML}</body></html>`;open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');}async function render(){try{const code=source.textContent.trim();if(!code){label.textContent='Empty';return;}const id='d-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);const{svg}=await mermaid.render(id,code);canvas.innerHTML=svg;const sn=canvas.querySelector('svg');if(!sn){label.textContent='No SVG';return;}const sz=readSvgNaturalSize(sn);svgW=sz.w;svgH=sz.h;sn.removeAttribute('width');sn.removeAttribute('height');sn.style.maxWidth='none';sn.style.display='block';setAdaptiveHeight();fitDiagram();}catch(err){console.error(err);label.textContent='Error: '+(err.message||'fail');}}const actions={'zoom-in':()=>zoomAround(1+config.zoomStep,viewport.clientWidth/2,viewport.clientHeight/2),'zoom-out':()=>zoomAround(1/(1+config.zoomStep),viewport.clientWidth/2,viewport.clientHeight/2),'zoom-fit':fitDiagram,'zoom-one':setOneToOne,'zoom-expand':openInNewTab};Object.entries(actions).forEach(([a,h])=>wrap.querySelector(`[data-action="${a}"]`)?.addEventListener('click',h));viewport.addEventListener('dblclick',fitDiagram);viewport.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=viewport.getBoundingClientRect();const f=e.deltaY<0?1+config.zoomStep:1/(1+config.zoomStep);zoomAround(f,e.clientX-r.left,e.clientY-r.top);return;}if(canPan()){e.preventDefault();panX-=e.deltaX;panY-=e.deltaY;applyTransform();}},{passive:false});viewport.addEventListener('mousedown',e=>{if(e.target.closest('.zoom-controls')||!canPan())return;wrap.classList.add('is-panning');sx=e.clientX;sy=e.clientY;spx=panX;spy=panY;e.preventDefault();activeDrag={onMove:ev=>{panX=spx+(ev.clientX-sx);panY=spy+(ev.clientY-sy);applyTransform();},onEnd:()=>wrap.classList.remove('is-panning')};});new ResizeObserver(()=>{if(svgW){setAdaptiveHeight();fitDiagram();}}).observe(wrap);render();}
+document.querySelectorAll('.diagram-shell').forEach(initDiagram);
+</script>
+</body></html>
