@@ -1,17 +1,18 @@
 ---
 name: architecture-explainer
-description: Generate a readable, multi-page visual reference that explains a system's architecture so a technical person can VALIDATE it without reading specs. Use when the user asks to explain/document/walk through a system's architecture, produce an architecture overview or deck, or sanity-check a design at a high level. NOT for marketing decks, end-user docs, or line-by-line code walkthroughs. Builds on the visual-explainer aesthetic but tunes framing, audience, and abstraction.
-license: MIT
-metadata:
-  author: thiago
-  version: "1.0.0"
+description: Generate a readable, multi-page visual reference that explains a system's architecture so a technical person can VALIDATE it without reading specs. Use when the user asks to explain/document/walk through a system's architecture, produce an architecture overview or deck, or sanity-check a design at a high level. NOT for marketing decks, end-user docs, or line-by-line code walkthroughs.
 ---
 
 # Architecture Explainer
 
-Generate a multi-page, self-contained HTML reference that explains how a system works **at the altitude an engineer needs to validate the design** — and no lower. It looks like the Editorial-Blueprint visual-explainer, but the words are written for a skeptical technical reader who wants to understand the shape and poke holes, not read specs and not be sold to.
+Generate a multi-page, self-contained HTML reference that explains how a system works **at the altitude an engineer needs to validate the design** — and no lower. The bundled template defines the complete visual system; the writing is for a skeptical technical reader who wants to understand the shape and poke holes, not read specs and not be sold to.
 
 This skill exists because the default failure mode is wrong *tailoring*, not wrong *visuals*. The look is easy; the level of abstraction, the audience, and the absence of jargon are the hard part. Get those right.
+
+This skill is standalone. Do not load or invoke another visual explanation skill to complete the work. Use only the workflow in this file plus the bundled resources:
+
+- `templates/page.html` — the complete page template, CSS, components, Mermaid configuration, and diagram zoom/pan behavior.
+- `references/voice-and-framing.md` — the plain-language writing standard and self-check.
 
 ## The one idea: right altitude, right audience
 
@@ -63,7 +64,7 @@ The full component kit (with the exact CSS and a working example of each) is in 
 - **Fonts:** Instrument Serif (H1 + section labels only), IBM Plex Sans (body), IBM Plex Mono (kickers, code, table keys, tags). Headings are serif but *small and label-like* (~25px, no period, no color).
 - **Palette:** warm cream `#faf6ef` / deep slate, faint grid background. Accents: copper (structure/code), teal (data/yes), rose (cost/no/risk), slate (neutral). Full dark-mode variables included.
 - **Density:** compact (14.5px body, 1080px max width). Tables and diagrams carry the page; prose is connective tissue, one or two lines at a time.
-- This is the constrained Editorial-Blueprint direction from `visual-explainer`. Do **not** drift to a generic dark dashboard, Inter + violet, or neon. If you replaced the styling with a generic theme and nobody noticed, you've lost it.
+- Do **not** drift to a generic dark dashboard, Inter + violet, or neon. If you replaced the bundled styling with a generic theme and nobody noticed, you've lost it.
 
 ## Diagrams
 
@@ -83,6 +84,6 @@ The full component kit (with the exact CSS and a working example of each) is in 
 
 ## When NOT to use this skill
 
-- A single quick diagram or one comparison table → use `visual-explainer` directly.
+- A single quick diagram or one comparison table → create only that small artifact with general tools instead of this multi-page deck workflow.
 - End-user / customer-facing material, or a sales/pitch deck → different audience; this skill is deliberately un-sold.
 - A literal code walkthrough or API reference → too granular for this altitude.
